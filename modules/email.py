@@ -15,9 +15,7 @@ class EmailNotification():
         subject = subject
 
         if body == "":
-            body = "Esta semana no se agregaron nuevas tareas."
-
-        print(subject)
+            body = "No se agregaron nuevos eventos"
 
         message = MIMEMultipart()
         message["From"] = sender_email

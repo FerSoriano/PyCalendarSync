@@ -1,2 +1,3 @@
-from .gsheets import ReadGoogleSheet  # noqa
+from .gsheets import GoogleSheet  # noqa
+from .gcalendar import GoogleCalendarManager  # noqa
 from .email import EmailNotification  # noqa
