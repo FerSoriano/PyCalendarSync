@@ -1,3 +1,4 @@
+import os
 import inspect
 import pandas as pd
 from datetime import datetime
@@ -15,28 +16,25 @@ class GoogleConnection():
     Se settea la cuenta de servicio de google.
     """
     def __init__(self) -> None:
-        self.service_account = './key/key.json'  # TODO: Crear cuenta de servicio
+        self.service_account = os.getenv('SERVICEACCOUNT')
 
     def setConection(self):
         try:
             self.gc = gspread.service_account(filename=self.service_account)
         except gspread.exceptions.APIError as e:
             method_name = inspect.currentframe().f_code.co_name  # Obtener el nombre del método actual
-            email.sendFailedNotification(
-                f"Error en la conexion a Google Sheets: {e}\nError en el metodo: {method_name}"
+            email.sendNotification(
+                "Error en la conexion a Google Sheets.",
+                body=f"Error en el metodo: {method_name}\n{e}"
             )
             print(f"Error de API de Google Sheets: {e}")
 
 
-class ReadGoogleSheet(GoogleConnection):
-    """
-    Agregar el libro y las hojas necesarias
-    """
-    def __init__(self, workbook: str, worksheet: str, headers: list):
+class GoogleSheet(GoogleConnection):
+    def __init__(self, workbook: str, worksheet: str):
         super().__init__()
         self.workbook = workbook
         self.worksheet = worksheet
-        self.headers = headers
         self.today = str(datetime.today().strftime('%Y-%m-%d'))
         self.datetime = datetime.today().strftime("%d/%m/%Y %H:%M:%S")
 
@@ -44,13 +42,13 @@ class ReadGoogleSheet(GoogleConnection):
         try:
             wb = self.gc.open(self.workbook)
             ws = wb.worksheet(self.worksheet)
-            records = ws.get_all_records(expected_headers=self.headers, head=2)
+            records = ws.get_all_records(head=1)
             self.df = pd.DataFrame(records)
             return self.df
         except gspread.exceptions.APIError as e:
             method_name = inspect.currentframe().f_code.co_name  # Obtener el nombre del método actual
-            email.sendFailedNotification(
-                f"Error al intentar obtener los datos de la tabla en Google Sheet: \
-                {e}\nError en el metodo: {method_name}"
+            email.sendNotification(
+                subject="Error al intentar obtener los datos de la tabla en Google Sheet",
+                body=f"Error en el metodo: {method_name}\n{e}"
             )
             print(f"Error de API de Google Sheets: {e}")
