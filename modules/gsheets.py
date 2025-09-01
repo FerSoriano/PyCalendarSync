@@ -44,7 +44,7 @@ class GoogleSheet(GoogleConnection):
             ws = wb.worksheet(self.worksheet)
             records = ws.get_all_records(head=1)
             self.df = pd.DataFrame(records)
-            return self.df
+            return self.df[self.df["En_Calendario"] == "FALSE"]
         except gspread.exceptions.APIError as e:
             method_name = inspect.currentframe().f_code.co_name  # Obtener el nombre del método actual
             email.sendNotification(
