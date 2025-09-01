@@ -21,7 +21,7 @@ try:
     df = df[(df['Inicio'].notna()) & (df['Inicio'] != "")]
 
     # se tranforma la fecha a datetime
-    df['Fecha'] = pd.to_datetime(df['Fecha'], errors='coerce', infer_datetime_format=True)
+    df['Fecha'] = pd.to_datetime(df['Fecha'], format="%d/%m/%Y", errors='coerce')
 
     # se crean las columnas de start y end datetime
     df['start_datetime'] = df.apply(
